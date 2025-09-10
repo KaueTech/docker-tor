@@ -1,29 +1,18 @@
 services:
-  # Example web service
-  web:
-    image: nginx:alpine
-    container_name: web-container
-    volumes:
-      - ./example-site:/usr/share/nginx/html
-    networks:
-      - tor-network
-
-  # Tor hidden service
   tor:
     build: .
-    container_name: tor-hidden-service
+    container_name: dockeasy-tor
     environment:
-      HS_WEB: web:(80:80-100,9006:9007)
+      HS_DOCKEASY: |
+        ${DOCKEASY_TARGET_PROXY:-nginx}:(80, 443);
+        nginx:(50001, 50002);
 
-    networks:
-      - tor-network
     volumes:
-      - tor-data:/var/lib/tor  # Persist onion addresses
+      - ./data/tor:/var/lib/tor  # Persist all onion addresses
+    
+    networks:
+      - dockeasy
 
 networks:
-  tor-network:
-    driver: bridge
-
-volumes:
-  tor-data:
-    driver: local
+  dockeasy:
+    external: true
